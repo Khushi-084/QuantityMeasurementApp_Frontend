@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeasureMate</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon"><i class="fas fa-balance-scale"></i></div>
+      <span class="brand-name">MeasureMate</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="nav-item active" data-page="overview"   onclick="showPage('overview')">  <div class="nav-icon"><i class="fas fa-home"></i></div>             <span>Overview</span>         </a>
+      <a class="nav-item"        data-page="converter"  onclick="showPage('converter')"> <div class="nav-icon"><i class="fas fa-ruler-combined"></i></div>   <span>Unit Converter</span>   </a>
+      <a class="nav-item"        data-page="operations" onclick="showPage('operations')"><div class="nav-icon"><i class="fas fa-bolt"></i></div>             <span>Qty Operations</span>   </a>
+      <a class="nav-item"        data-page="records"    onclick="requireAuth('records')"><div class="nav-icon"><i class="fas fa-clipboard-list"></i></div>  <span>Records</span>          </a>
+      <a class="nav-item"        data-page="profile"    onclick="showPage('profile')">   <div class="nav-icon"><i class="fas fa-user"></i></div>            <span>Profile</span>          </a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="logout-btn" onclick="handleLogout()">
+        <div class="nav-icon"><i class="fas fa-sign-out-alt"></i></div>
+        <span id="sidebarAuthLabel">Log Out</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div id="pageTitle" class="page-title-block">
+          <h1>Overview</h1><p>Your measurement hub</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input type="text" placeholder="Search records..." id="searchInput" oninput="searchRecords()" />
+        </div>
+      </div>
+    </header>
+
+    <!-- OVERVIEW PAGE -->
+    <div class="page active" id="page-overview">
+      <div class="stats-grid">
+        <div class="stat-card stat-purple">
+          <div class="stat-icon"><i class="fas fa-ruler"></i></div>
+          <div class="stat-info"><div class="stat-label">Conversions Done</div><div class="stat-value" id="statConversions">0</div></div>
+          <div class="stat-bg-shape"></div>
+        </div>
+        <div class="stat-card stat-pink">
+          <div class="stat-icon"><i class="fas fa-bolt"></i></div>
+          <div class="stat-info"><div class="stat-label">Operations Done</div><div class="stat-value" id="statOperations">0</div></div>
+          <div class="stat-bg-shape"></div>
+        </div>
+        <div class="stat-card stat-rose">
+          <div class="stat-icon"><i class="fas fa-clipboard-list"></i></div>
+          <div class="stat-info"><div class="stat-label">Saved Records</div><div class="stat-value" id="statRecords">0</div></div>
+          <div class="stat-bg-shape"></div>
+        </div>
+        <div class="stat-card stat-light">
+          <div class="stat-icon"><i class="fas fa-star"></i></div>
+          <div class="stat-info"><div class="stat-label">Favourites</div><div class="stat-value" id="statFavourites">—</div></div>
+          <div class="stat-bg-shape"></div>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="panel">
+          <h3 class="panel-title">Quick Actions</h3>
+          <div class="quick-actions">
+            <button class="qa-btn" onclick="showPage('converter')">
+              <div class="qa-icon qa-blue"><i class="fas fa-ruler-combined"></i></div><span>Convert Units</span>
+            </button>
+            <button class="qa-btn" onclick="showPage('operations')">
+              <div class="qa-icon qa-yellow"><i class="fas fa-bolt"></i></div><span>Quantity Operations</span>
+            </button>
+            <button class="qa-btn" onclick="requireAuth('records')">
+              <div class="qa-icon qa-pink"><i class="fas fa-clipboard-list"></i></div><span>View Records</span>
+            </button>
+          </div>
+        </div>
+        <div class="panel">
+          <h3 class="panel-title">Recent Activity</h3>
+          <div class="activity-list" id="activityList">
+            <div class="no-activity">No activity yet. Start converting!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONVERTER PAGE -->
+    <div class="page hidden" id="page-converter">
+      <div class="page-card">
+        <h2 class="section-heading"><i class="fas fa-ruler-combined"></i> Unit Converter</h2>
+        <p class="section-sub">Convert between units — no login needed</p>
+        <div class="pill-row" id="convCatPills">
+          <button class="pill active" data-cat="LENGTH"      onclick="setConvCat('LENGTH')">      <i class="fas fa-ruler"></i>          Length      </button>
+          <button class="pill"        data-cat="WEIGHT"      onclick="setConvCat('WEIGHT')">      <i class="fas fa-weight-hanging"></i> Weight      </button>
+          <button class="pill"        data-cat="VOLUME"      onclick="setConvCat('VOLUME')">      <i class="fas fa-flask"></i>          Volume      </button>
+          <button class="pill"        data-cat="TEMPERATURE" onclick="setConvCat('TEMPERATURE')"> <i class="fas fa-thermometer"></i>    Temperature </button>
+        </div>
+        <div class="conv-row">
+          <div class="input-group">
+            <label>Value</label>
+            <input type="number" id="convVal" placeholder="Enter value" step="any" class="pink-input" />
+          </div>
+          <div class="input-group">
+            <label>From Unit</label>
+            <select id="convUnit" class="pink-select"></select>
+          </div>
+          <div class="arrow-mid"><i class="fas fa-arrow-right"></i></div>
+          <div class="input-group">
+            <label>To Unit</label>
+            <select id="convTarget" class="pink-select"></select>
+          </div>
+        </div>
+        <div class="login-hint hidden" id="convLoginHint">
+          <i class="fas fa-info-circle"></i>
+          <span>You're not logged in. <a href="#" onclick="openAuthModal('login')">Login</a> to save this operation to your history.</span>
+        </div>
+        <button class="btn-pink" id="convBtn" onclick="doConvert()"><i class="fas fa-exchange-alt"></i> Convert</button>
+        <div class="result-pill hidden" id="convResult"></div>
+        <div class="err-pill   hidden" id="convError"></div>
+      </div>
+    </div>
+
+    <!-- OPERATIONS PAGE -->
+    <div class="page hidden" id="page-operations">
+      <div class="page-card">
+        <h2 class="section-heading"><i class="fas fa-bolt"></i> Quantity Operations</h2>
+        <p class="section-sub">Compare, add, subtract or divide quantities — no login needed</p>
+        <div class="pill-row" id="opsCatPills">
+          <button class="pill active" data-cat="LENGTH"      onclick="setOpsCat('LENGTH')">      <i class="fas fa-ruler"></i>          Length      </button>
+          <button class="pill"        data-cat="WEIGHT"      onclick="setOpsCat('WEIGHT')">      <i class="fas fa-weight-hanging"></i> Weight      </button>
+          <button class="pill"        data-cat="VOLUME"      onclick="setOpsCat('VOLUME')">      <i class="fas fa-flask"></i>          Volume      </button>
+          <button class="pill"        data-cat="TEMPERATURE" onclick="setOpsCat('TEMPERATURE')"> <i class="fas fa-thermometer"></i>    Temperature </button>
+        </div>
+        <div class="op-tabs">
+          <button class="op-tab active" data-op="compare"  onclick="setOp('compare')">  <i class="fas fa-equals"></i> Compare  </button>
+          <button class="op-tab"        data-op="add"      onclick="setOp('add')">      <i class="fas fa-plus"></i>   Add      </button>
+          <button class="op-tab"        data-op="subtract" onclick="setOp('subtract')"> <i class="fas fa-minus"></i>  Subtract </button>
+          <button class="op-tab"        data-op="divide"   onclick="setOp('divide')">   <i class="fas fa-divide"></i> Divide   </button>
+        </div>
+        <div class="ops-row">
+          <div class="operand-block">
+            <label>Value 1</label>
+            <input type="number" id="opsVal1" placeholder="0.00" step="any" class="pink-input" />
+            <select id="opsUnit1" class="pink-select mt-6"></select>
+          </div>
+          <div class="op-symbol" id="opsSymbol">=</div>
+          <div class="operand-block">
+            <label>Value 2</label>
+            <input type="number" id="opsVal2" placeholder="0.00" step="any" class="pink-input" />
+            <select id="opsUnit2" class="pink-select mt-6"></select>
+          </div>
+        </div>
+        <div class="login-hint hidden" id="opsLoginHint">
+          <i class="fas fa-info-circle"></i>
+          <span>You're not logged in. <a href="#" onclick="openAuthModal('login')">Login</a> to save this operation to your history.</span>
+        </div>
+        <button class="btn-pink" id="opsBtn" onclick="doOperation()"><i class="fas fa-calculator"></i> Calculate</button>
+        <div class="result-pill hidden" id="opsResult"></div>
+        <div class="err-pill   hidden" id="opsError"></div>
+      </div>
+    </div>
+
+    <!-- RECORDS PAGE -->
+    <div class="page hidden" id="page-records">
+      <div class="page-card">
+        <h2 class="section-heading"><i class="fas fa-clipboard-list"></i> Records</h2>
+        <p class="section-sub">Your full operation history</p>
+        <div class="pill-row">
+          <button class="pill active" data-filter="all"      onclick="filterRec('all')">     All      </button>
+          <button class="pill"        data-filter="CONVERT"  onclick="filterRec('CONVERT')"> Convert  </button>
+          <button class="pill"        data-filter="COMPARE"  onclick="filterRec('COMPARE')"> Compare  </button>
+          <button class="pill"        data-filter="ADD"      onclick="filterRec('ADD')">     Add      </button>
+          <button class="pill"        data-filter="SUBTRACT" onclick="filterRec('SUBTRACT')">Subtract </button>
+          <button class="pill"        data-filter="DIVIDE"   onclick="filterRec('DIVIDE')">  Divide   </button>
+          <button class="pill"        data-filter="errors"   onclick="filterRec('errors')">  <i class="fas fa-exclamation-circle"></i> Errors </button>
+        </div>
+        <div class="rec-stats" id="recStats"></div>
+        <button class="btn-outline-pink" onclick="loadRecords()" style="margin-bottom:1rem"><i class="fas fa-sync-alt"></i> Refresh</button>
+        <div class="loading hidden" id="recLoading"><i class="fas fa-spinner fa-spin"></i> Loading…</div>
+        <div class="no-data  hidden" id="recNoData"><i class="fas fa-inbox"></i><p>No records found.</p></div>
+        <div class="table-wrap">
+          <table class="pink-table" id="recTable">
+            <thead><tr><th>#</th><th>Operation</th><th>Category</th><th>Operand 1</th><th>Operand 2</th><th>Result</th><th>Status</th><th>Time</th></tr></thead>
+            <tbody id="recBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE PAGE -->
+    <div class="page hidden" id="page-profile">
+      <div class="page-card profile-card">
+        <div class="profile-avatar-big" id="profileAvatarBig">?</div>
+        <h2 id="profileName" style="margin-top:1rem;font-family:'Poppins',sans-serif">Guest</h2>
+        <p id="profileEmail" style="color:#b06080;margin-bottom:1rem"></p>
+        <div class="profile-badge" id="profileRole"></div>
+        <button class="btn-pink" style="margin-top:1.5rem" onclick="requireAuth('profile-login')">
+          <i class="fas fa-sign-in-alt"></i> <span id="profileAuthBtn">Login / Sign Up</span>
+        </button>
+        <div class="profile-stats hidden" id="profileStats">
+          <div class="ps-item"><span id="psTotal">0</span><label>Total Ops</label></div>
+          <div class="ps-item"><span id="psConversions">0</span><label>Conversions</label></div>
+          <div class="ps-item"><span id="psErrors">0</span><label>Errors</label></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main-wrapper -->
+
+  <!-- AUTH MODAL -->
+  <div class="overlay hidden" id="authOverlay">
+    <div class="auth-modal" id="authModal">
+      <div class="auth-modal-header">
+        <div class="auth-tab-row">
+          <button class="auth-tab active" id="tabLogin"  onclick="switchTab('login')">Login</button>
+          <button class="auth-tab"        id="tabSignup" onclick="switchTab('signup')">Sign Up</button>
+        </div>
+        <button class="modal-x" onclick="closeAuthModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <!-- Login -->
+      <div id="formLogin">
+        <h2>Welcome Back</h2>
+        <p class="auth-sub">Login to view your full records history</p>
+        <div class="field"><label>Email</label><input type="email" id="loginEmail" placeholder="you@example.com" class="pink-input" /></div>
+        <div class="field"><label>Password</label>
+          <div class="pw-field"><input type="password" id="loginPw" placeholder="••••••••" class="pink-input" /><button class="eye-btn" onclick="toggleEye('loginPw',this)"><i class="fas fa-eye"></i></button></div>
+        </div>
+        <div class="auth-err hidden" id="loginErr"></div>
+        <button class="btn-pink full" onclick="doLogin()"><i class="fas fa-sign-in-alt"></i> Login</button>
+        <p class="switch-link">No account? <a href="#" onclick="switchTab('signup')">Sign Up</a></p>
+      </div>
+      <!-- Signup -->
+      <div id="formSignup" class="hidden">
+        <h2>Create Account</h2>
+        <p class="auth-sub">Sign up to save and track your history</p>
+        <div class="field"><label>Username</label><input type="text" id="signupUser" placeholder="john_doe" class="pink-input" /></div>
+        <div class="field"><label>Email</label><input type="email" id="signupEmail" placeholder="you@example.com" class="pink-input" /></div>
+        <div class="field"><label>Password</label>
+          <div class="pw-field"><input type="password" id="signupPw" placeholder="Min 8 chars, upper, lower, digit, special" class="pink-input" /><button class="eye-btn" onclick="toggleEye('signupPw',this)"><i class="fas fa-eye"></i></button></div>
+        </div>
+        <div class="auth-err hidden" id="signupErr"></div>
+        <button class="btn-pink full" onclick="doSignup()"><i class="fas fa-user-plus"></i> Create Account</button>
+        <p class="switch-link">Have an account? <a href="#" onclick="switchTab('login')">Login</a></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/units.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/history.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
