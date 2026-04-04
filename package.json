@@ -5,7 +5,9 @@
     "ng": "ng",
     "start": "ng serve --port 3000",
     "build": "ng build",
-    "watch": "ng build --watch --configuration development"
+    "watch": "ng build --watch --configuration development",
+     "build:prod": "ng build --configuration production",
+  "serve:prod": "npx serve -s dist/measure-mate/browser -l 3000"
   },
   "private": true,
   "dependencies": {
@@ -19,7 +21,9 @@
     "@angular/router": "^17.0.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
-    "zone.js": "~0.14.2"
+    "zone.js": "~0.14.2",
+    "serve":"^14.2.0"
+
   },
   "devDependencies": {
     "@angular-devkit/build-angular": "^17.0.0",
