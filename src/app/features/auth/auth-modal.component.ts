@@ -128,6 +128,10 @@ export class AuthModalComponent implements OnInit, AfterViewInit {
   private zone = inject(NgZone);
   private auth = inject(AuthService);
 
+  // Static flag ensures google.accounts.id.initialize() is called only ONCE
+  // across all modal open/close cycles — prevents the GSI_LOGGER warning.
+  private static googleInitialized = false;
+
   activeTab   : 'login' | 'signup' = 'login';
   loading      = false;
   loginErr     = '';
@@ -142,6 +146,9 @@ export class AuthModalComponent implements OnInit, AfterViewInit {
   signupPw     = '';
 
   ngOnInit(): void {
+    // Guard: only initialize once per app lifetime
+    if (AuthModalComponent.googleInitialized) return;
+
     this.waitForGoogle(() => {
       (window as any).google.accounts.id.initialize({
         client_id: environment.googleClientId,
@@ -152,6 +159,7 @@ export class AuthModalComponent implements OnInit, AfterViewInit {
         auto_select: false,
         cancel_on_tap_outside: true,
       });
+      AuthModalComponent.googleInitialized = true;
     });
   }
 
@@ -218,7 +226,7 @@ export class AuthModalComponent implements OnInit, AfterViewInit {
     this.auth.googleLogin(idToken).subscribe({
       next: () => {
         this.loading = false;
-        this.loginSuccess.emit();  // tells AppComponent → onLoginSuccess() → showAuthModal = false
+        this.loginSuccess.emit();
         this.close.emit();
       },
       error: (e: Error) => {
